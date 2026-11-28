@@ -2,10 +2,11 @@
 import { ref } from 'vue'
 import LoginView from './views/LoginView.vue'
 import ReviewView from './views/ReviewView.vue'
-import { logout } from './services/auth.js'
+import { logout, restoreSession } from './services/auth.js'
 import { setOnUnauthorized } from './services/api.js'
 
-const doctor = ref(null)
+// Al recargar la página se recupera la sesión guardada (si el token no venció).
+const doctor = ref(restoreSession())
 const sessionExpired = ref(false)
 
 function closeSession(expired = false) {
