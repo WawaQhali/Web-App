@@ -48,6 +48,13 @@ function answerText(question, value) {
   return question.opciones.find((o) => o.id === value)?.texto ?? value
 }
 
+/** D44: si la posible causa fue un medicamento, la app pide cuál y llega en `medicamento`. */
+function answerWithDetail(question, value, prelim) {
+  const text = answerText(question, value)
+  const isMedication = question.id === 'desencadenante' && value === 'medicamento'
+  return isMedication && prelim.medicamento ? `${text}: ${prelim.medicamento}` : text
+}
+
 /** Detalle de una imagen, con un enlace de lectura que vence en 5 minutos. */
 export async function getCase(id) {
   const data = await request(`/v1/revision/${id}`)
@@ -68,7 +75,7 @@ export async function getCase(id) {
     hasAlarm: answered('riesgo').some((q) => respuestas[q.id] === true),
     symptoms: answered('normal').map((q) => ({
       question: q.texto,
-      answer: answerText(q, respuestas[q.id]),
+      answer: answerWithDetail(q, respuestas[q.id], prelim),
     })),
   }
 }
